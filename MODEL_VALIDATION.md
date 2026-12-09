@@ -184,3 +184,7 @@ quantization path.
   non-destructive greedy path and raises an actionable error on an empty result.
 - PaLI-Gemma and Gemma 3: gated checkpoints were not accessible without an
   accepted license and token.
+
+## Hosted MiniMax M4
+
+Provider tests exercise the hosted VLM node with a synthetic image, both regional URLs, Chat Completions and Responses. The HTTP transport uses fixtures.

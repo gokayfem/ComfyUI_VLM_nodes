@@ -902,3 +902,46 @@ def test_frontend_scrubs_legacy_key_before_graph_configuration():
     view_text = (web_root / "viewText.js").read_text("utf-8")
     assert '"PromptGenerateAPI"' in view_text
     assert '"HostedVLMAPI"' in view_text
+
+
+@pytest.mark.parametrize(
+    "region,host", [("Global", "api.minimax.io"), ("China", "api.minimaxi.com")]
+)
+@pytest.mark.parametrize("api_mode,kind", [("Auto", "chat"), ("Responses", "responses")])
+@pytest.mark.parametrize("effort", ["none", "low", "medium", "high", "xhigh", "max"])
+def test_minimax_m4_vision_routes_and_effort(monkeypatch, region, host, api_mode, kind, effort):
+    calls = []
+    monkeypatch.setenv("MINIMAX_API_KEY", "fixture")
+    monkeypatch.setattr(hosted_api, "require_module", lambda *_args: fake_openai_module(calls))
+    label = f"MiniMax — M4 ({region})"
+    result = hosted_api.HostedVLMAPI().analyze(
+        label, hosted_api.PROVIDER_CREDENTIAL, "Describe it.", "Be brief.",
+        1, 768, 82, "auto", images=torch.zeros((1, 32, 32, 3)), api_mode=api_mode,
+        reasoning_effort=effort, stream_output=False,
+    )
+    assert result == ("secure response", "MiniMax-M4", 1)
+    client = next(data for operation, data in calls if operation == "client")
+    assert client["base_url"] == f"https://{host}/v1"
+    assert client["api_key"] == "fixture"
+    request = next(data for operation, data in calls if operation == kind)
+    assert request["model"] == "MiniMax-M4"
+    if kind == "chat":
+        image = request["messages"][-1]["content"][1]["image_url"]
+        assert image["url"].startswith("data:image/jpeg;base64,")
+        assert "detail" not in image
+        assert request.get("reasoning_effort") == (None if effort == "none" else effort)
+    else:
+        assert request["input"][0]["content"][1]["image_url"].startswith("data:image/jpeg;base64,")
+        assert request.get("reasoning") == (None if effort == "none" else {"effort": effort})
+
+
+def test_minimax_m4_rejects_minimal_effort_and_alternate_endpoint(monkeypatch):
+    profile = hosted_api.provider_profile("MiniMax — M4 (Global)")
+    with pytest.raises(ValueError):
+        hosted_api.resolve_endpoint(profile, "https://other.example/v1")
+    monkeypatch.setenv("MINIMAX_API_KEY", "fixture")
+    with pytest.raises(ValueError, match="minimal"):
+        hosted_api.PromptGenerateAPI().generate_prompt(
+            profile.label, False, hosted_api.PROVIDER_CREDENTIAL, "hello", "be brief", 0, 0,
+            reasoning_effort="minimal", stream_output=False,
+        )

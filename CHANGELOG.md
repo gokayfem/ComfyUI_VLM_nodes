@@ -9,6 +9,12 @@ Versions are published to the [Comfy Registry](https://registry.comfy.org/)
 from `pyproject.toml`. A release is only published when `version` changes, so
 every user-visible fix needs a version bump.
 
+## [3.6.0] - 2026-12-10
+
+### Added
+
+- Regional MiniMax M4 profiles in the hosted LLM and VLM pickers, with image input and optional reasoning effort.
+
 ## [3.5.0] - 2026-07-31
 
 ### Added
