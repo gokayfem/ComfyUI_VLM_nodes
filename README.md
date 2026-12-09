@@ -770,10 +770,13 @@ Curated production profiles include:
 | xAI | Grok 4.5 | `XAI_API_KEY` |
 | DeepSeek | V4 Flash, V4 Pro | `DEEPSEEK_API_KEY` |
 | Groq | Qwen 3.6 27B Vision, GPT-OSS 20B | `GROQ_API_KEY` |
+| MiniMax | M4 (Global and China) | `MINIMAX_API_KEY` |
 | Mistral | Mistral Large, Mistral Small, Ministral 14B | `MISTRAL_API_KEY` |
 | Together AI | Kimi K2.5, Qwen 3.5 9B | `TOGETHER_API_KEY` |
 | OpenRouter | Any compatible model ID | `OPENROUTER_API_KEY` |
 | Custom/local | OpenAI-compatible endpoint | `CUSTOM_API_KEY` |
+
+The [MiniMax M4 presets](https://platform.minimax.io/docs/guides/text-generation) accept text and sampled image frames. Auto uses Chat Completions. Select Responses to use that interface. The default effort setting leaves the API default in effect.
 
 Preset IDs were reviewed on 2026-07-29 against the official
 [OpenAI](https://developers.openai.com/api/docs/models),

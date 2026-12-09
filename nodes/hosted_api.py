@@ -236,6 +236,24 @@ _PROFILES = (
         schema_api_style="openai",
     ),
     ProviderProfile(
+        "MiniMax — M4 (Global)",
+        "MiniMax",
+        "MiniMax-M4",
+        "MINIMAX_API_KEY",
+        "https://api.minimax.io/v1",
+        vision=True,
+        responses=True,
+    ),
+    ProviderProfile(
+        "MiniMax — M4 (China)",
+        "MiniMax",
+        "MiniMax-M4",
+        "MINIMAX_API_KEY",
+        "https://api.minimaxi.com/v1",
+        vision=True,
+        responses=True,
+    ),
+    ProviderProfile(
         "Mistral — Mistral Large (latest)",
         "Mistral",
         "mistral-large-latest",
@@ -1147,6 +1165,9 @@ def _call_hosted_api(
         raise ValueError(f"image_detail must be one of {IMAGE_DETAILS}.")
     if reasoning_effort not in REASONING_EFFORTS:
         raise ValueError(f"reasoning_effort must be one of {REASONING_EFFORTS}.")
+    minimax_m4 = profile.provider == "MiniMax" and model == "MiniMax-M4"
+    if minimax_m4 and reasoning_effort == "minimal":
+        raise ValueError("MiniMax-M4 does not support minimal reasoning effort.")
     if web_search and profile.web_search == "none":
         raise ValueError(
             f"{profile.label} does not expose native web search through this API. "
@@ -1241,7 +1262,7 @@ def _call_hosted_api(
                 "input": [{"role": "user", "content": content}],
                 "max_output_tokens": int(max_output_tokens),
             }
-            if profile.provider == "OpenAI":
+            if profile.provider == "OpenAI" or minimax_m4:
                 request["store"] = False
                 if reasoning_effort != "none":
                     request["reasoning"] = {"effort": reasoning_effort}
@@ -1265,6 +1286,7 @@ def _call_hosted_api(
                 result = str(getattr(response, "output_text", "") or "").strip()
         else:
             if image_data:
+                detail = {} if minimax_m4 and image_detail == "auto" else {"detail": image_detail}
                 user_content: str | list[dict[str, Any]] = [
                     {"type": "text", "text": prompt},
                     *[
@@ -1272,7 +1294,7 @@ def _call_hosted_api(
                             "type": "image_url",
                             "image_url": {
                                 "url": data_uri,
-                                "detail": image_detail,
+                                **detail,
                             },
                         }
                         for data_uri in image_data
@@ -1288,6 +1310,8 @@ def _call_hosted_api(
                 ],
                 "max_tokens": int(max_output_tokens),
             }
+            if minimax_m4 and reasoning_effort != "none":
+                request["reasoning_effort"] = reasoning_effort
             if profile.supports_seed and int(seed):
                 request["seed"] = int(seed)
             response_format = _chat_response_format(
