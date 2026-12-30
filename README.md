@@ -1,5 +1,7 @@
 # ComfyUI VLM Nodes
 
+[Browse ComfyUI workflows and API examples](https://gokayfem.github.io/ComfyUI_VLM_nodes/)
+
 Production-oriented vision-language, structured prompting, audio, and utility
 nodes for ComfyUI. Version 3.4 supports ComfyUI's selected NVIDIA CUDA, AMD
 ROCm, Apple Metal, Intel XPU, and CPU device without replacing its PyTorch
@@ -350,7 +352,7 @@ are API graphs, not frontend workflow-export JSON.
 
 ## Node reference
 
-All 89 registered nodes, grouped by their menu category. The **Node ID** is the
+All 90 documented node IDs, grouped by their menu category. The **Node ID** is the
 `class_type` written into workflow and API JSON — search for that string when
 you need to find a node you saw on a canvas.
 
