@@ -48,7 +48,7 @@ jobs:
             cpu_index: true
             coverage: false
           - label: macOS / Python 3.12
-            os: macos-15
+            os: macos-26
             python: "3.12"
             cpu_index: false
             coverage: false
